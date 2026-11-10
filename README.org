@@ -4,18 +4,38 @@
 Andito is a web aggregator for image galleries and collections from several hosting sites.
 
 * Installation
-There's a Docker Compose file available which you can run locally like this:
+Andito is packaged as a Nix flake that exposes a NixOS module. Add it as an input and enable it in your configuration:
 
-#+begin_src sh
-cd /path/to/andito
-docker compose up -d
+#+begin_src nix
+{
+  inputs.andito.url = "github:migalmoreno/andito";
+  inputs.andito.inputs.nixpkgs.follows = "nixpkgs";
+}
 #+end_src
 
+#+begin_src nix
+{
+  imports = [ inputs.andito.nixosModules.default ];
+
+  services.andito = {
+    enable = true;
+    port = 5000;
+    apiUrl = "https://andito.example.com";
+    frontend.port = 8080;
+    frontend.openFirewall = true;
+  };
+}
+#+end_src
+
+This runs the backend and an =nginx= instance serving the compiled frontend. The =apiUrl= option is baked into the served frontend assets at activation time and is what the browser uses to reach the API.
+
 * Configuration
-You can edit the default gallery-dl [[file:src/frontend/public/config.json][config.json]] file locally with the [[https://gdl-org.github.io/docs/configuration.html][supported configuration options]], such as to change the extractors browser, the included subcategories, the order of posts, and so on.
+The default gallery-dl configuration lies in =src/frontend/public/config.json= and is served to the browser, which submits it to the backend at runtime. You can edit it with the [[https://gdl-org.github.io/docs/configuration.html][supported configuration options]], such as to change the extractors browser, the included subcategories, the order of posts, and so on.
+
+Deployment settings are exposed as NixOS module options (see =nix/module.nix= for the full list). For settings that don't have a corresponding option you can add extra environment variables through =services.andito.settings=.
 
 * Development Setup
-Enter the dev shell to install dependencies:
+Enter the Nix dev shell, which installs the project dependencies automatically:
 
 #+begin_src sh
 nix develop
@@ -26,6 +46,20 @@ Then start the front-end and back-end processes with this:
 #+begin_src sh
 # Add `-- -D` if you want to detach the processes
 nix run .
+#+end_src
+
+The flake exposes two packages:
+
+#+begin_src sh
+nix build .#backend    # Python backend with gunicorn launcher
+nix build .#frontend   # compiled static frontend
+#+end_src
+
+The backend Python dependencies are resolved offline from =uv.lock=, and the frontend JavaScript dependencies from the hash pinned in =nix/packages.nix=. When you change =package.json= regenerate the lock file and update =npmDepsHash= in =nix/packages.nix=:
+
+#+begin_src sh
+npm install --package-lock-only
+nix run nixpkgs#prefetch-npm-deps -- package-lock.json
 #+end_src
 
 ** Adding a new extractor

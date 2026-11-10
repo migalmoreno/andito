@@ -1,6 +1,0 @@
-node_modules/
-build/
-dist/
-.venv/
-__pycache__/
-_version.py

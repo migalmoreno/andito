@@ -1,5 +1,6 @@
 .venv
 .direnv
+result
 
 *.pyc
 __pycache__/
