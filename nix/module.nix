@@ -177,7 +177,7 @@ in
           "${lib.getExe pkgs.nginx} -e stderr -c ${
             pkgs.writeText "andito-frontend-nginx.conf" ''
               daemon off;
-              pid /run/andito/nginx/nginx.pid;
+              pid /run/andito-frontend/nginx.pid;
               error_log stderr;
               events { }
               http {
@@ -201,7 +201,7 @@ in
           }";
         User = cfg.user;
         Group = cfg.group;
-        RuntimeDirectory = "andito/nginx";
+        RuntimeDirectory = "andito-frontend";
         RuntimeDirectoryMode = "0700";
         Restart = "on-failure";
       };
