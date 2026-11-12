@@ -75,8 +75,19 @@ in
       type = types.str;
       default = "http://localhost:${toString cfg.port}";
       description = ''
-        Public URL of the backend, as seen by the browser. This is baked into
-        the served frontend assets at activation time.
+        Public URL of the backend, as seen by the browser. This is exposed to
+        the frontend through the runtime {file}`config.json`.
+      '';
+    };
+
+    configFile = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      description = ''
+        Path to a custom {file}`config.json` served to the frontend, overriding
+        the one generated from {option}`services.andito.apiUrl` and the bundled
+        default gallery-dl configuration. The file is added to the Nix store, so
+        do not store secrets in it.
       '';
     };
 
@@ -147,37 +158,51 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "network.target" ];
       serviceConfig = hardened // {
-        ExecStart = "${lib.getExe pkgs.nginx} -e stderr -c ${pkgs.writeText "andito-frontend-nginx.conf" ''
-          daemon off;
-          pid /run/andito/nginx/nginx.pid;
-          error_log stderr;
-          events { }
-          http {
-            include ${pkgs.nginx}/conf/mime.types;
-            default_type application/octet-stream;
-            access_log off;
-            error_log stderr;
-            server {
-              listen ${cfg.frontend.address}:${toString cfg.frontend.port};
-              root /run/andito/nginx/frontend;
-              index index.html;
-              location / {
-                try_files $uri /index.html;
+        ExecStart =
+          let
+            configJson =
+              if cfg.configFile != null then
+                cfg.configFile
+              else
+                pkgs.writeText "andito-config.json" (
+                  builtins.toJSON {
+                    apiUrl = cfg.apiUrl;
+                    gallery-dl = {
+                      output.mode = null;
+                      extractor.browser = "chrome";
+                    };
+                  }
+                );
+          in
+          "${lib.getExe pkgs.nginx} -e stderr -c ${
+            pkgs.writeText "andito-frontend-nginx.conf" ''
+              daemon off;
+              pid /run/andito/nginx/nginx.pid;
+              error_log stderr;
+              events { }
+              http {
+                include ${pkgs.nginx}/conf/mime.types;
+                default_type application/octet-stream;
+                access_log off;
+                error_log stderr;
+                server {
+                  listen ${cfg.frontend.address}:${toString cfg.frontend.port};
+                  root ${cfg.frontendPackage};
+                  index index.html;
+                  location = /config.json {
+                    alias ${configJson};
+                  }
+                  location / {
+                    try_files $uri /index.html;
+                  }
+                }
               }
-            }
-          }
-        ''}";
+            ''
+          }";
         User = cfg.user;
         Group = cfg.group;
         RuntimeDirectory = "andito/nginx";
         RuntimeDirectoryMode = "0700";
-        ExecStartPre = "${pkgs.writeShellScript "andito-frontend-prepare" ''
-          set -euo pipefail
-          rm -rf "$RUNTIME_DIRECTORY/frontend"
-          cp -r ${cfg.frontendPackage} "$RUNTIME_DIRECTORY/frontend"
-          find "$RUNTIME_DIRECTORY/frontend" -type f -name '*.js' \
-            -exec sed -i "s@http://localhost:5000@${cfg.apiUrl}@g" '{}' +
-        ''}";
         Restart = "on-failure";
       };
     };

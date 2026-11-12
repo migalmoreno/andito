@@ -6,12 +6,12 @@ import {
   QueryClientProvider,
   QueryFunction,
 } from "@tanstack/react-query";
+import { apiUrl } from "./config";
 
 const defaultQueryFn: QueryFunction = async ({ queryKey }) => {
-  const res = await fetch(
-    `${import.meta.env.VITE_API_URL}/api/v1${queryKey[0]}`,
-    { signal: AbortSignal.timeout(15_000) },
-  );
+  const res = await fetch(`${apiUrl()}/api/v1${queryKey[0]}`, {
+    signal: AbortSignal.timeout(15_000),
+  });
   const resData = await res.json();
   if (!res.ok) {
     throw new Error(`${res.status}: ${res.statusText}`, {

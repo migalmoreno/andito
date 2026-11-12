@@ -1,8 +1,11 @@
 {
-  "output": {
-    "mode": null
-  },
-  "extractor": {
-    "browser": "chrome"
+  "apiUrl": "http://localhost:5000",
+  "gallery-dl": {
+    "output": {
+      "mode": null
+    },
+    "extractor": {
+      "browser": "chrome"
+    }
   }
 }

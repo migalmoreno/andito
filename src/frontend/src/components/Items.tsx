@@ -3,6 +3,7 @@ import { LoaderCircle, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useFetchOnScroll } from "~/hooks";
+import { apiUrl } from "~/config";
 import { Button } from "./Button";
 import { ErrorContainer } from "./ErrorContainer";
 import { LoadingContainer } from "./LoadingContainer";
@@ -97,7 +98,7 @@ export const ItemsContainer = <T extends { items: I[] }, I>({
     queryFn: async ({ pageParam }) => {
       if (pageParam === 0 && initialData) return initialData;
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/v1/posts/${encodeURIComponent(url)}?limit=${ITEMS_PER_PAGE}&skip=${pageParam * ITEMS_PER_PAGE}`,
+        `${apiUrl()}/api/v1/posts/${encodeURIComponent(url)}?limit=${ITEMS_PER_PAGE}&skip=${pageParam * ITEMS_PER_PAGE}`,
       );
       const json = await res.json();
       if (!res.ok)

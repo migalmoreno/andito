@@ -1,4 +1,5 @@
 import { User, Users, LucideIcon } from "lucide-react";
+import { apiUrl } from "~/config";
 
 interface AvatarProps {
   thumbnail?: string;
@@ -23,7 +24,7 @@ const Avatar = ({
     <img
       alt=""
       className={`rounded-full object-cover ${extraClassNames}`}
-      src={`${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(thumbnail)}`}
+      src={`${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(thumbnail)}`}
     />
   );
 };

@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import ShakaVideo from "shaka-video-element/react";
 import { GalleryItem, BoardItem, ThreadPost, ThreadResponse } from "~/types";
 import { formatTimeAgo } from "~/utils";
+import { apiUrl } from "~/config";
 import { Bullet } from "./Bullet";
 import { UserAvatar, GroupAvatar } from "./UserAvatar";
 import {
@@ -46,7 +47,7 @@ export const ImagePostContainer = ({
           className="object-cover min-h-full max-h-full w-full border-black border z-10"
           src={
             post?.thumbnail &&
-            `${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(post?.thumbnail)}`
+            `${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(post?.thumbnail)}`
           }
         />
       </Link>
@@ -139,7 +140,7 @@ export const GroupBoardItemContainer = ({
             className="object-cover min-h-full max-h-full w-full border-black border"
             src={
               post?.thumbnail &&
-              `${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(post?.thumbnail)}`
+              `${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(post?.thumbnail)}`
             }
           />
         </Link>
@@ -207,7 +208,7 @@ export const ThreadPostContainer = ({ post }: ThreadPostContainerProps) => {
       });
   }, [repliesError]);
   const proxyUrl = (u: string) =>
-    `${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(u)}`;
+    `${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(u)}`;
   const isVideo =
     post?.mediaType === "video" ||
     /\.(mp4|webm|mov|m4v)(\?|$)/i.test(post?.url ?? "");
@@ -423,7 +424,7 @@ export const MediaBoardItemContainer = ({
             <img
               alt=""
               className="h-4 w-4 rounded-full object-cover"
-              src={`${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(post.groupThumbnail)}`}
+              src={`${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(post.groupThumbnail)}`}
             />
           )}
           {post?.groupName && (
@@ -457,7 +458,7 @@ export const MediaBoardItemContainer = ({
             <img
               alt=""
               className="object-cover min-h-full max-h-full w-full border-black border"
-              src={`${import.meta.env.VITE_API_URL}/api/v1/proxy?url=${encodeURIComponent(post.thumbnail)}`}
+              src={`${apiUrl()}/api/v1/proxy?url=${encodeURIComponent(post.thumbnail)}`}
             />
           </Link>
         </div>
